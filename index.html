@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Words — 77 Reading Sentences Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            skyPastel: {
+              50: '#f0f7ff',
+              100: '#e0efff',
+              200: '#bae0ff',
+              300: '#7cc4fa',
+              500: '#2b8ae6',
+              600: '#1c6ec2',
+              700: '#17579c',
+              900: '#0f2947',
+            },
+            apricotPastel: {
+              50: '#fff8f1',
+              100: '#ffedd9',
+              200: '#ffd6ad',
+              300: '#ffb875',
+              500: '#ea7c24',
+              600: '#cc6114',
+              700: '#9e4710',
+              900: '#3d1c08',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbar & touch improvements */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .word-chip {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .word-chip:active {
+      transform: scale(0.97);
+    }
+
+    .dragging {
+      opacity: 0.55;
+      transform: scale(1.03);
+    }
+
+    .drop-target-active {
+      outline: 2px dashed #2b8ae6;
+      outline-offset: 2px;
+    }
+
+    .dark .drop-target-active {
+      outline-color: #7cc4fa;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-skyPastel-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <!-- Main Application Wrapper -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-skyPastel-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-skyPastel-100 dark:bg-skyPastel-900 border border-skyPastel-200 dark:border-skyPastel-700 flex items-center justify-center text-skyPastel-600 dark:text-skyPastel-300 font-bold text-lg">
+            A→Z
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              Order Words Practice
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              77 câu chọn lọc • 16 bài Reading
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="btnToggleSummary"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-apricotPastel-100 hover:bg-apricotPastel-200 text-apricotPastel-700 dark:bg-apricotPastel-900/60 dark:hover:bg-apricotPastel-900 dark:text-apricotPastel-200 border border-apricotPastel-200 dark:border-apricotPastel-700 transition cursor-pointer"
+          >
+            Bảng tổng kết
+          </button>
+
+          <button
+            id="btnThemeToggle"
+            type="button"
+            aria-label="Chuyển chế độ sáng tối"
+            class="p-2.5 rounded-xl bg-skyPastel-100 hover:bg-skyPastel-200 text-skyPastel-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-skyPastel-300 border border-skyPastel-200 dark:border-slate-700 transition cursor-pointer"
+          >
+            <span id="themeIcon" class="text-base leading-none">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="w-full h-1.5 bg-skyPastel-100 dark:bg-slate-800">
+        <div
+          id="topProgressBar"
+          class="h-full bg-gradient-to-r from-skyPastel-500 to-apricotPastel-500 transition-all duration-300"
+          style="width: 0%"
+        ></div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Dashboard Stats Card -->
+      <section aria-label="Tiến độ học tập" class="bg-white dark:bg-slate-900 rounded-2xl border border-skyPastel-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-skyPastel-600 dark:text-skyPastel-300">
+              Dashboard Tiến Độ
+            </h2>
+            <p id="completionText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Hoàn thành: 0% • Điểm số: 0 / 77
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnResetProgress"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950 border border-rose-200 dark:border-rose-900 transition cursor-pointer"
+            >
+              Xóa tiến độ
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="p-3 rounded-xl bg-skyPastel-50 dark:bg-slate-800/80 border border-skyPastel-100 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Tổng số câu</div>
+            <div id="statTotal" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">77</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-skyPastel-50 dark:bg-slate-800/80 border border-skyPastel-100 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Đã làm</div>
+            <div id="statAttempted" class="text-xl sm:text-2xl font-bold text-skyPastel-600 dark:text-skyPastel-300 mt-0.5">0</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60">
+            <div class="text-xs text-emerald-700 dark:text-emerald-300">Đúng</div>
+            <div id="statCorrect" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-apricotPastel-50 dark:bg-apricotPastel-950/30 border border-apricotPastel-200/80 dark:border-apricotPastel-900/60">
+            <div class="text-xs text-apricotPastel-700 dark:text-apricotPastel-300">Sai</div>
+            <div id="statWrong" class="text-xl sm:text-2xl font-bold text-apricotPastel-600 dark:text-apricotPastel-400 mt-0.5">0</div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Chưa làm</div>
+            <div id="statUnattempted" class="text-xl sm:text-2xl font-bold text-slate-700 dark:text-slate-200 mt-0.5">77</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Selector Card -->
+      <section aria-label="Chế độ luyện tập" class="bg-white dark:bg-slate-900 rounded-2xl border border-skyPastel-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-mode="all"
+            class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            Toàn bộ 77 câu
+          </button>
+          <button
+            type="button"
+            data-mode="reading"
+            class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            Theo Reading (1–16)
+          </button>
+          <button
+            type="button"
+            data-mode="range"
+            class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            Theo phạm vi câu
+          </button>
+          <button
+            type="button"
+            data-mode="wrong"
+            class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            Luyện câu sai (<span id="wrongModeCount">0</span>)
+          </button>
+          <button
+            type="button"
+            data-mode="random"
+            class="mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            Luyện ngẫu nhiên
+          </button>
+        </div>
+
+        <!-- Secondary Mode Controls -->
+        <div id="modeOptionsContainer" class="pt-1">
+          <!-- Reading Selector -->
+          <div id="readingSelectorBox" class="hidden flex-col sm:flex-row sm:items-center gap-3 bg-skyPastel-50/70 dark:bg-slate-800/60 p-3.5 rounded-xl border border-skyPastel-100 dark:border-slate-700">
+            <label for="readingSelect" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 shrink-0">
+              Chọn bài Reading:
+            </label>
+            <select
+              id="readingSelect"
+              class="w-full sm:flex-1 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-skyPastel-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-skyPastel-400"
+            ></select>
+          </div>
+
+          <!-- Range Selector -->
+          <div id="rangeSelectorBox" class="hidden flex-col sm:flex-row sm:items-end gap-3 bg-skyPastel-50/70 dark:bg-slate-800/60 p-3.5 rounded-xl border border-skyPastel-100 dark:border-slate-700">
+            <div class="flex-1">
+              <label for="rangeStart" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Từ câu số (1–77)
+              </label>
+              <input
+                id="rangeStart"
+                type="number"
+                min="1"
+                max="77"
+                value="1"
+                class="w-full px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-skyPastel-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-skyPastel-400"
+              />
+            </div>
+            <div class="flex-1">
+              <label for="rangeEnd" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Đến câu số (1–77)
+              </label>
+              <input
+                id="rangeEnd"
+                type="number"
+                min="1"
+                max="77"
+                value="10"
+                class="w-full px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-skyPastel-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-skyPastel-400"
+              />
+            </div>
+            <button
+              id="btnApplyRange"
+              type="button"
+              class="px-4 py-2 rounded-xl text-sm font-medium bg-skyPastel-600 hover:bg-skyPastel-700 text-white transition cursor-pointer shrink-0"
+            >
+              Áp dụng phạm vi
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inline Notice / Message Box (No alert()) -->
+      <div
+        id="inlineMessage"
+        role="alert"
+        class="hidden rounded-2xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3"
+      >
+        <span id="inlineMessageText"></span>
+        <button
+          id="btnDismissMessage"
+          type="button"
+          class="text-xs px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+        >
+          Đóng
+        </button>
+      </div>
+
+      <!-- Practice Workspace Card -->
+      <section id="practiceSection" aria-label="Khu vực luyện tập" class="bg-white dark:bg-slate-900 rounded-2xl border border-skyPastel-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-6">
+        <!-- Question Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                id="qNumberBadge"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-skyPastel-100 text-skyPastel-700 dark:bg-skyPastel-900 dark:text-skyPastel-200"
+              >
+                Câu #1
+              </span>
+              <span
+                id="qReadingBadge"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium bg-apricotPastel-100 text-apricotPastel-700 dark:bg-apricotPastel-900/70 dark:text-apricotPastel-200"
+              >
+                READING 1 – Who's In Charge of the Supplies?
+              </span>
+              <span
+                id="qStatusBadge"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              >
+                Chưa làm
+              </span>
+            </div>
+            <p id="qSessionPosition" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              Vị trí trong danh sách: 1 / 77
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="btnPrevQuestion"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              ← Câu trước
+            </button>
+            <button
+              id="btnNextTop"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Câu sau →
+            </button>
+          </div>
+        </div>
+
+        <!-- Answer Construction Area -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Câu trả lời của bạn (nhấn vào từ để bỏ ra, hoặc kéo thả để đổi vị trí):
+            </label>
+            <span id="selectedCountLabel" class="text-xs text-slate-500 dark:text-slate-400">
+              0 / 0 từ
+            </span>
+          </div>
+
+          <div
+            id="answerArea"
+            class="min-h-[112px] p-3.5 sm:p-4 rounded-2xl bg-skyPastel-50/60 dark:bg-slate-800/50 border-2 border-dashed border-skyPastel-200 dark:border-slate-700 flex flex-wrap gap-2 content-start transition"
+          >
+            <p id="answerPlaceholder" class="text-sm text-slate-400 dark:text-slate-500 italic select-none">
+              Nhấn vào các từ bên dưới để ghép thành câu hoàn chỉnh...
+            </p>
+          </div>
+        </div>
+
+        <!-- Word Bank Area -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Ngân hàng từ (nhấn từng từ để đưa lên câu trả lời):
+            </label>
+          </div>
+
+          <div
+            id="wordBankArea"
+            class="min-h-[104px] p-3.5 sm:p-4 rounded-2xl bg-apricotPastel-50/50 dark:bg-slate-800/30 border border-apricotPastel-200/80 dark:border-slate-800 flex flex-wrap gap-2.5 content-start"
+          ></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="btnUndo"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Undo
+            </button>
+
+            <button
+              id="btnResetQuestion"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-medium bg-apricotPastel-100 hover:bg-apricotPastel-200 dark:bg-apricotPastel-900/50 dark:hover:bg-apricotPastel-900 text-apricotPastel-700 dark:text-apricotPastel-200 border border-apricotPastel-200 dark:border-apricotPastel-800 transition cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="btnCheckAnswer"
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-skyPastel-600 hover:bg-skyPastel-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Check Answer
+            </button>
+
+            <button
+              id="btnNextQuestion"
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-apricotPastel-500 hover:bg-apricotPastel-600 text-white shadow-sm transition cursor-pointer"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback & Correct Answer Box -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 border space-y-2">
+          <div id="feedbackTitle" class="font-bold text-sm sm:text-base"></div>
+          <div id="feedbackDetail" class="text-xs sm:text-sm"></div>
+          <div id="correctSentenceBox" class="hidden pt-2 border-t border-current/15">
+            <div class="text-xs font-semibold uppercase tracking-wide opacity-80 mb-1">
+              Đáp án đúng:
+            </div>
+            <div id="correctSentenceText" class="text-sm sm:text-base font-semibold"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary & Wrong Questions Modal/Section -->
+      <section id="summarySection" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-skyPastel-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              Bảng Tổng Kết & Danh Sách Câu Sai
+            </h2>
+            <p id="summarySubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Tổng hợp kết quả luyện tập trên toàn bộ 77 câu.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnPracticeWrongFromSummary"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-apricotPastel-500 hover:bg-apricotPastel-600 text-white transition cursor-pointer"
+            >
+              Luyện lại câu sai
+            </button>
+            <button
+              id="btnCloseSummary"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            >
+              Đóng
+            </button>
+          </div>
+        </div>
+
+        <div id="summaryStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div>
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-3">
+            Danh sách câu trả lời sai (<span id="wrongListCount">0</span>)
+          </h3>
+          <div id="wrongQuestionsList" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Confirm Reset Modal -->
+    <div
+      id="confirmResetModal"
+      class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          Xác nhận xóa toàn bộ tiến độ?
+        </h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Hành động này sẽ xóa toàn bộ điểm số, trạng thái đúng/sai và lịch sử làm bài của 77 câu trên trình duyệt này. Bạn có chắc chắn muốn tiếp tục?
+        </p>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            id="btnCancelReset"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            id="btnConfirmReset"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+          >
+            Xóa tiến độ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Full bank of 77 sentences across 16 Reading passages.
+     * Each item preserves the exact words provided in the prompt.
+     */
+    const SENTENCE_BANK = [
+      // READING 1 – Who's In Charge of the Supplies? (4 câu)
+      { id: 1, readingNo: 1, readingTitle: "READING 1 – Who's In Charge of the Supplies?", words: ["supplies", "let", "Some", "their", "employees", "own", "businesses", "order"] },
+      { id: 2, readingNo: 1, readingTitle: "READING 1 – Who's In Charge of the Supplies?", words: ["jobs", "need", "After", "tapes", "to", "employees", "pens", "all", "do", "their", "and", "folders"] },
+      { id: 3, readingNo: 1, readingTitle: "READING 1 – Who's In Charge of the Supplies?", words: ["money", "this", "lose", "But", "way", "businesses"] },
+      { id: 4, readingNo: 1, readingTitle: "READING 1 – Who's In Charge of the Supplies?", words: ["purchasing", "person", "It", "in", "is", "supplies", "better", "charge", "one", "of", "to", "have"] },
+
+      // READING 2 – Spring into Spring (5 câu)
+      { id: 5, readingNo: 2, readingTitle: "READING 2 – Spring into Spring", words: ["Chicago", "retailer", "Bradley's", "in", "office", "based", "furniture", "an", "is"] },
+      { id: 6, readingNo: 2, readingTitle: "READING 2 – Spring into Spring", words: ["office", "everything", "need", "sell", "that", "We", "your", "for", "you"] },
+      { id: 7, readingNo: 2, readingTitle: "READING 2 – Spring into Spring", words: ["need", "experience", "know", "With", "what", "over", "we", "years'", "60", "you"] },
+      { id: 8, readingNo: 2, readingTitle: "READING 2 – Spring into Spring", words: ["metal", "shelves", "also", "a", "come", "We", "large", "in", "which", "selection", "or", "wood", "have"] },
+      { id: 9, readingNo: 2, readingTitle: "READING 2 – Spring into Spring", words: ["modern", "Bradley's", "styles", "traditional", "offers", "different", "to", "furniture", "from"] },
+
+      // READING 3 – LegalJobsRUs.com (4 câu)
+      { id: 10, readingNo: 3, readingTitle: "READING 3 – LegalJobsRUs.com", words: ["skills", "want", "great", "We", "a", "computer", "secretary", "and", "with", "people"] },
+      { id: 11, readingNo: 3, readingTitle: "READING 3 – LegalJobsRUs.com", words: ["organizer", "can", "a", "We", "good", "who", "need"] },
+      { id: 12, readingNo: 3, readingTitle: "READING 3 – LegalJobsRUs.com", words: ["payments", "track", "Keep", "receipts", "of", "and"] },
+      { id: 13, readingNo: 3, readingTitle: "READING 3 – LegalJobsRUs.com", words: ["clients", "also", "the", "important", "Answering", "is", "phone", "greeting", "and"] },
+
+      // READING 4 – A Receptionist's Best Friend (5 câu)
+      { id: 14, readingNo: 4, readingTitle: "READING 4 – A Receptionist's Best Friend", words: ["company", "first", "As", "impression", "create", "a", "receptionist", "your", "you", "of", "the"] },
+      { id: 15, readingNo: 4, readingTitle: "READING 4 – A Receptionist's Best Friend", words: ["smile", "visitors", "Always", "a", "greet", "with"] },
+      { id: 16, readingNo: 4, readingTitle: "READING 4 – A Receptionist's Best Friend", words: ["introduce", "Remember", "yourself", "to"] },
+      { id: 17, readingNo: 4, readingTitle: "READING 4 – A Receptionist's Best Friend", words: ["title", "explain", "Remember", "your", "to", "and", "introduce", "yourself"] },
+      { id: 18, readingNo: 4, readingTitle: "READING 4 – A Receptionist's Best Friend", words: ["visitors", "small", "asking", "Make", "with", "talk", "by", "questions"] },
+
+      // READING 5 – GREENway LTD. (4 câu)
+      { id: 19, readingNo: 5, readingTitle: "READING 5 – GREENway LTD.", words: ["organized", "hard-working", "Are", "and", "you"] },
+      { id: 20, readingNo: 5, readingTitle: "READING 5 – GREENway LTD.", words: ["you", "job", "a", "so", "great", "If", "for", "we", "have"] },
+      { id: 21, readingNo: 5, readingTitle: "READING 5 – GREENway LTD.", words: ["assistant", "looking", "reliable", "Our", "personal", "for", "firm", "an", "law", "efficient", "is"] },
+      { id: 22, readingNo: 5, readingTitle: "READING 5 – GREENway LTD.", words: ["minute", "successful", "will", "50", "of", "applicant", "typing", "have", "at", "speed", "The", "least", "a", "words", "per"] },
+
+      // READING 6 – 4 Great Reasons to Join Smith-Owen (5 câu)
+      { id: 23, readingNo: 6, readingTitle: "READING 6 – 4 Great Reasons to Join Smith-Owen", words: ["looking", "new", "Smith-Owen", "talent", "we're", "for", "At", "always"] },
+      { id: 24, readingNo: 6, readingTitle: "READING 6 – 4 Great Reasons to Join Smith-Owen", words: ["products", "many", "employees", "search", "countries", "Our", "different", "for", "in"] },
+      { id: 25, readingNo: 6, readingTitle: "READING 6 – 4 Great Reasons to Join Smith-Owen", words: ["writers", "has", "graphic", "Our", "for", "designers", "openings", "department", "talented", "and", "marketing"] },
+      { id: 26, readingNo: 6, readingTitle: "READING 6 – 4 Great Reasons to Join Smith-Owen", words: ["skills", "people", "communication", "needs", "with", "good", "Our", "department", "sales"] },
+      { id: 27, readingNo: 6, readingTitle: "READING 6 – 4 Great Reasons to Join Smith-Owen", words: ["benefits", "department", "responsible", "employee", "is", "hiring", "human", "for", "and", "resources", "employees", "Our"] },
+
+      // READING 7 – Tips for Answering the Phone (5 câu)
+      { id: 28, readingNo: 7, readingTitle: "READING 7 – Tips for Answering the Phone", words: ["business", "etiquette", "a", "very", "is", "phone", "important", "Good", "to"] },
+      { id: 29, readingNo: 7, readingTitle: "READING 7 – Tips for Answering the Phone", words: ["caller", "stressed", "But", "sometimes", "don't", "may", "you", "let", "know", "feel", "the"] },
+      { id: 30, readingNo: 7, readingTitle: "READING 7 – Tips for Answering the Phone", words: ["professional", "secretary's", "courteous", "job", "It", "to", "at", "is", "all", "and", "the", "be", "times"] },
+      { id: 31, readingNo: 7, readingTitle: "READING 7 – Tips for Answering the Phone", words: ["calls", "policy", "answer", "before", "company's", "third", "all", "the", "ring", "It", "to", "is", "our"] },
+      { id: 32, readingNo: 7, readingTitle: "READING 7 – Tips for Answering the Phone", words: ["first", "on", "dislike", "so", "customers", "hold", "ask", "Many", "being", "put", "before"] },
+
+      // READING 8 – The Secretary's Guru (5 câu)
+      { id: 33, readingNo: 8, readingTitle: "READING 8 – The Secretary's Guru", words: ["appointments", "important", "booking", "parts", "Arranging", "secretary's", "rescheduling", "job", "of", "are", "and", "a"] },
+      { id: 34, readingNo: 8, readingTitle: "READING 8 – The Secretary's Guru", words: ["mistakes", "But", "especially", "secretaries", "telephone", "the", "make", "on"] },
+      { id: 35, readingNo: 8, readingTitle: "READING 8 – The Secretary's Guru", words: ["call", "making", "Prepare", "the", "before"] },
+      { id: 36, readingNo: 8, readingTitle: "READING 8 – The Secretary's Guru", words: ["fast", "Speak", "clearly", "too", "not", "and"] },
+      { id: 37, readingNo: 8, readingTitle: "READING 8 – The Secretary's Guru", words: ["schedule", "these", "a", "note", "times", "book", "Make", "in"] },
+
+      // READING 9 – How to Write a Business Letter (5 câu)
+      { id: 38, readingNo: 9, readingTitle: "READING 9 – How to Write a Business Letter", words: ["company", "first", "often", "A", "contact", "business", "client's", "is", "letter", "your", "with", "a"] },
+      { id: 39, readingNo: 9, readingTitle: "READING 9 – How to Write a Business Letter", words: ["sound", "needs", "professional", "It", "to", "and", "look"] },
+      { id: 40, readingNo: 9, readingTitle: "READING 9 – How to Write a Business Letter", words: ["address", "sender's", "write", "the", "First"] },
+      { id: 41, readingNo: 9, readingTitle: "READING 9 – How to Write a Business Letter", words: ["recipient's", "First", "top", "date", "write", "sender's", "the", "letter", "address", "the", "at", "of", "address", "and", "the"] },
+      { id: 42, readingNo: 9, readingTitle: "READING 9 – How to Write a Business Letter", words: ["brief", "information", "Try", "but", "include", "all", "to", "pertinent", "keep", "of", "it", "the"] },
+
+      // READING 10 – Making the Most of Graphs and Charts (5 câu)
+      { id: 43, readingNo: 10, readingTitle: "READING 10 – Making the Most of Graphs and Charts", words: ["saying", "thousand", "popular", "worth", "is", "picture", "words", "A", "a", "a"] },
+      { id: 44, readingNo: 10, readingTitle: "READING 10 – Making the Most of Graphs and Charts", words: ["employees", "information", "especially", "true", "giving", "It's", "clients", "when", "to", "or"] },
+      { id: 45, readingNo: 10, readingTitle: "READING 10 – Making the Most of Graphs and Charts", words: ["time", "decreases", "graph", "simplest", "demonstrate", "line", "A", "the", "over", "way", "increases", "to", "or", "is"] },
+      { id: 46, readingNo: 10, readingTitle: "READING 10 – Making the Most of Graphs and Charts", words: ["comparisons", "graphs", "best", "making", "Bar", "are", "for"] },
+      { id: 47, readingNo: 10, readingTitle: "READING 10 – Making the Most of Graphs and Charts", words: ["chart", "audience", "big", "Then", "see", "picture", "a", "need", "Do", "the", "you", "want", "pie", "to", "your"] },
+
+      // READING 11 – Life as an Administrative Assistant (5 câu)
+      { id: 48, readingNo: 11, readingTitle: "READING 11 – Life as an Administrative Assistant", words: ["business", "events", "part", "big", "Social", "a", "of", "are"] },
+      { id: 49, readingNo: 11, readingTitle: "READING 11 – Life as an Administrative Assistant", words: ["these", "When", "Who", "basics", "invitations", "Where", "creating", "the", "What", "events", "are", "and", "for", "When"] },
+      { id: 50, readingNo: 11, readingTitle: "READING 11 – Life as an Administrative Assistant", words: ["invitation", "This", "card", "placed", "top", "very", "the", "should", "at", "clear", "be", "of", "and"] },
+      { id: 51, readingNo: 11, readingTitle: "READING 11 – Life as an Administrative Assistant", words: ["company", "host's", "Next", "include", "name", "should", "the", "to", "you", "of", "the", "name"] },
+      { id: 52, readingNo: 11, readingTitle: "READING 11 – Life as an Administrative Assistant", words: ["call", "Provide", "phone", "they", "a", "that", "number", "can"] },
+
+      // READING 12 – Social Business Communication (5 câu)
+      { id: 53, readingNo: 12, readingTitle: "READING 12 – Social Business Communication", words: ["trouble", "boss", "social", "Chances", "work", "sees", "networking", "in", "if", "you", "your", "site", "on", "are", "you", "be", "to", "you'll"] },
+      { id: 54, readingNo: 12, readingTitle: "READING 12 – Social Business Communication", words: ["fired", "even", "may", "get", "You"] },
+      { id: 55, readingNo: 12, readingTitle: "READING 12 – Social Business Communication", words: ["employees", "business", "some", "during", "want", "social", "companies", "hours", "their", "to", "networking", "use", "sites"] },
+      { id: 56, readingNo: 12, readingTitle: "READING 12 – Social Business Communication", words: ["communication", "Internet", "improve", "That's", "business", "using", "they", "because", "the", "to", "are", "their"] },
+      { id: 57, readingNo: 12, readingTitle: "READING 12 – Social Business Communication", words: ["each", "messages", "projects", "employees", "can", "social", "about", "post", "networking", "on", "site", "to", "a", "other"] },
+
+      // READING 13 – Employee Manual: Meetings (5 câu)
+      { id: 58, readingNo: 13, readingTitle: "READING 13 – Employee Manual: Meetings", words: ["Friday", "department", "meeting", "every", "This", "holds", "a"] },
+      { id: 59, readingNo: 13, readingTitle: "READING 13 – Employee Manual: Meetings", words: ["order", "called", "3:00", "meeting", "is", "at", "to", "The", "pm"] },
+      { id: 60, readingNo: 13, readingTitle: "READING 13 – Employee Manual: Meetings", words: ["department", "attend", "Everybody", "needs", "the", "in", "to"] },
+      { id: 61, readingNo: 13, readingTitle: "READING 13 – Employee Manual: Meetings", words: ["information", "purpose", "communicate", "weekly", "is", "to", "meetings", "The", "the", "of"] },
+      { id: 62, readingNo: 13, readingTitle: "READING 13 – Employee Manual: Meetings", words: ["commence", "Please", "meeting", "minutes", "before", "go", "room", "the", "five", "to", "meetings", "the"] },
+
+      // READING 14 – Spot On: Conference Supplies (4 câu)
+      { id: 63, readingNo: 14, readingTitle: "READING 14 – Spot On: Conference Supplies", words: ["event", "provide", "need", "Spot", "everything", "your", "can", "for", "you", "On"] },
+      { id: 64, readingNo: 14, readingTitle: "READING 14 – Spot On: Conference Supplies", words: ["equipment", "also", "set", "We", "deliver", "will", "up", "the", "and"] },
+      { id: 65, readingNo: 14, readingTitle: "READING 14 – Spot On: Conference Supplies", words: ["installed", "computer", "software", "has", "presentation", "Each"] },
+      { id: 66, readingNo: 14, readingTitle: "READING 14 – Spot On: Conference Supplies", words: ["projectors", "wireless", "our", "All", "are"] },
+
+      // READING 15 – Carlton Baker Ltd. (5 câu)
+      { id: 67, readingNo: 15, readingTitle: "READING 15 – Carlton Baker Ltd.", words: ["business", "pleased", "fiftieth", "invite", "year", "I", "our", "to", "am", "you", "in", "to", "celebrate"] },
+      { id: 68, readingNo: 15, readingTitle: "READING 15 – Carlton Baker Ltd.", words: ["entertainment", "Eastwood", "include", "evening", "dinner", "Golf", "at", "The", "will", "and", "Club"] },
+      { id: 69, readingNo: 15, readingTitle: "READING 15 – Carlton Baker Ltd.", words: ["men", "warehouse", "established", "company", "old", "an", "first", "by", "was", "our", "in", "two"] },
+      { id: 70, readingNo: 15, readingTitle: "READING 15 – Carlton Baker Ltd.", words: ["expanded", "business", "Later", "the"] },
+      { id: 71, readingNo: 15, readingTitle: "READING 15 – Carlton Baker Ltd.", words: ["enthusiasm", "staff", "success", "appreciate", "hard", "our", "is", "We", "that", "and", "due", "to", "the", "of", "work", "our"] },
+
+      // READING 16 – Administrative Assistant (6 câu)
+      { id: 72, readingNo: 16, readingTitle: "READING 16 – Administrative Assistant", words: ["business", "opportunity", "established", "busy", "great", "This", "a", "is", "to", "join", "and", "an"] },
+      { id: 73, readingNo: 16, readingTitle: "READING 16 – Administrative Assistant", words: ["manufacturing", "southwest", "large", "based", "Chicago", "firm", "is", "Our", "in", "client", "a"] },
+      { id: 74, readingNo: 16, readingTitle: "READING 16 – Administrative Assistant", words: ["office", "running", "assistant", "help", "looking", "busy", "an", "who", "its", "admin", "is", "for", "a", "in", "to", "the", "of"] },
+      { id: 75, readingNo: 16, readingTitle: "READING 16 – Administrative Assistant", words: ["telephone", "messages", "include", "Duties", "answering", "transferring", "taking", "calls", "and", "will", "the"] },
+      { id: 76, readingNo: 16, readingTitle: "READING 16 – Administrative Assistant", words: ["deadlines", "Ability", "work", "to", "to"] },
+      { id: 77, readingNo: 16, readingTitle: "READING 16 – Administrative Assistant", words: ["detail", "communicator", "good", "attention", "We", "excellent", "with", "looking", "a", "are", "for", "to"] }
+    ];
+
+    const STORAGE_KEY = "order_words_77_reading_progress_v1";
+    const THEME_KEY = "order_words_77_theme_v1";
+
+    /**
+     * Application state persisted in localStorage.
+     */
+    const defaultState = () => ({
+      mode: "all", // 'all' | 'reading' | 'range' | 'wrong' | 'random'
+      selectedReading: 1,
+      rangeStart: 1,
+      rangeEnd: 10,
+      queueIds: SENTENCE_BANK.map(s => s.id),
+      currentIndex: 0,
+      results: {}, // { [id]: { status: 'correct' | 'wrong', scored: boolean, lastAttempt: string[] } }
+      shuffledOrders: {} // { [id]: string[] }
+    });
+
+    let appState = loadState();
+    let selectedTokenIds = []; // Array of token instance IDs currently placed in answer area
+    let currentTokens = []; // Array of { tokenId: string, word: string } for active question
+    let draggedTokenId = null;
+
+    // DOM Elements
+    const el = {
+      topProgressBar: document.getElementById("topProgressBar"),
+      completionText: document.getElementById("completionText"),
+      statTotal: document.getElementById("statTotal"),
+      statAttempted: document.getElementById("statAttempted"),
+      statCorrect: document.getElementById("statCorrect"),
+      statWrong: document.getElementById("statWrong"),
+      statUnattempted: document.getElementById("statUnattempted"),
+      wrongModeCount: document.getElementById("wrongModeCount"),
+      readingSelectorBox: document.getElementById("readingSelectorBox"),
+      readingSelect: document.getElementById("readingSelect"),
+      rangeSelectorBox: document.getElementById("rangeSelectorBox"),
+      rangeStart: document.getElementById("rangeStart"),
+      rangeEnd: document.getElementById("rangeEnd"),
+      btnApplyRange: document.getElementById("btnApplyRange"),
+      inlineMessage: document.getElementById("inlineMessage"),
+      inlineMessageText: document.getElementById("inlineMessageText"),
+      btnDismissMessage: document.getElementById("btnDismissMessage"),
+      qNumberBadge: document.getElementById("qNumberBadge"),
+      qReadingBadge: document.getElementById("qReadingBadge"),
+      qStatusBadge: document.getElementById("qStatusBadge"),
+      qSessionPosition: document.getElementById("qSessionPosition"),
+      answerArea: document.getElementById("answerArea"),
+      answerPlaceholder: document.getElementById("answerPlaceholder"),
+      selectedCountLabel: document.getElementById("selectedCountLabel"),
+      wordBankArea: document.getElementById("wordBankArea"),
+      btnUndo: document.getElementById("btnUndo"),
+      btnResetQuestion: document.getElementById("btnResetQuestion"),
+      btnCheckAnswer: document.getElementById("btnCheckAnswer"),
+      btnNextQuestion: document.getElementById("btnNextQuestion"),
+      btnPrevQuestion: document.getElementById("btnPrevQuestion"),
+      btnNextTop: document.getElementById("btnNextTop"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackDetail: document.getElementById("feedbackDetail"),
+      correctSentenceBox: document.getElementById("correctSentenceBox"),
+      correctSentenceText: document.getElementById("correctSentenceText"),
+      summarySection: document.getElementById("summarySection"),
+      summaryStatsGrid: document.getElementById("summaryStatsGrid"),
+      wrongListCount: document.getElementById("wrongListCount"),
+      wrongQuestionsList: document.getElementById("wrongQuestionsList"),
+      btnToggleSummary: document.getElementById("btnToggleSummary"),
+      btnCloseSummary: document.getElementById("btnCloseSummary"),
+      btnPracticeWrongFromSummary: document.getElementById("btnPracticeWrongFromSummary"),
+      btnResetProgress: document.getElementById("btnResetProgress"),
+      confirmResetModal: document.getElementById("confirmResetModal"),
+      btnCancelReset: document.getElementById("btnCancelReset"),
+      btnConfirmReset: document.getElementById("btnConfirmReset"),
+      btnThemeToggle: document.getElementById("btnThemeToggle"),
+      themeIcon: document.getElementById("themeIcon")
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        const merged = {
+          ...base,
+          ...parsed,
+          results: parsed.results && typeof parsed.results === "object" ? parsed.results : {},
+          shuffledOrders: parsed.shuffledOrders && typeof parsed.shuffledOrders === "object" ? parsed.shuffledOrders : {}
+        };
+        if (!Array.isArray(merged.queueIds) || merged.queueIds.length === 0) {
+          merged.queueIds = SENTENCE_BANK.map(s => s.id);
+        }
+        merged.currentIndex = Math.min(Math.max(0, Number(merged.currentIndex) || 0), merged.queueIds.length - 1);
+        return merged;
+      } catch (err) {
+        console.error("Failed to load saved progress:", err);
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error("Failed to save progress:", err);
+      }
+    }
+
+    function showMessage(text, type = "info") {
+      el.inlineMessage.classList.remove(
+        "hidden",
+        "bg-skyPastel-100", "text-skyPastel-700", "border-skyPastel-200",
+        "bg-apricotPastel-100", "text-apricotPastel-700", "border-apricotPastel-200",
+        "dark:bg-skyPastel-950", "dark:text-skyPastel-200", "dark:border-skyPastel-800",
+        "dark:bg-apricotPastel-950", "dark:text-apricotPastel-200", "dark:border-apricotPastel-800"
+      );
+      if (type === "warn") {
+        el.inlineMessage.classList.add(
+          "bg-apricotPastel-100", "text-apricotPastel-700", "border-apricotPastel-200",
+          "dark:bg-apricotPastel-950", "dark:text-apricotPastel-200", "dark:border-apricotPastel-800"
+        );
+      } else {
+        el.inlineMessage.classList.add(
+          "bg-skyPastel-100", "text-skyPastel-700", "border-skyPastel-200",
+          "dark:bg-skyPastel-950", "dark:text-skyPastel-200", "dark:border-skyPastel-800"
+        );
+      }
+      el.inlineMessageText.textContent = text;
+    }
+
+    function hideMessage() {
+      el.inlineMessage.classList.add("hidden");
+    }
+
+    /**
+     * Fisher-Yates shuffle returning a new array.
+     * Ensures that if length > 1, it tries to avoid identical order when possible.
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (copy.length > 1 && copy.every((val, idx) => val === arr[idx])) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    function getSentenceById(id) {
+      return SENTENCE_BANK.find(item => item.id === id) || SENTENCE_BANK[0];
+    }
+
+    function getShuffledWordsForSentence(sentence, forceReshuffle = false) {
+      if (!forceReshuffle && Array.isArray(appState.shuffledOrders[sentence.id]) && appState.shuffledOrders[sentence.id].length === sentence.words.length) {
+        return [...appState.shuffledOrders[sentence.id]];
+      }
+      const shuffled = shuffleArray(sentence.words);
+      appState.shuffledOrders[sentence.id] = shuffled;
+      saveState();
+      return shuffled;
+    }
+
+    function populateReadingSelect() {
+      const readings = [];
+      const seen = new Set();
+      for (const s of SENTENCE_BANK) {
+        if (!seen.has(s.readingNo)) {
+          seen.add(s.readingNo);
+          const count = SENTENCE_BANK.filter(x => x.readingNo === s.readingNo).length;
+          readings.push({ no: s.readingNo, title: s.readingTitle, count });
+        }
+      }
+      el.readingSelect.innerHTML = readings
+        .map(r => `<option value="${r.no}">${r.title} (${r.count} câu)</option>`)
+        .join("");
+      el.readingSelect.value = String(appState.selectedReading || 1);
+    }
+
+    function updateModeUI() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const isActive = btn.dataset.mode === appState.mode;
+        btn.className = isActive
+          ? "mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-skyPastel-600 text-white shadow-xs transition cursor-pointer"
+          : "mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-skyPastel-50 hover:bg-skyPastel-100 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-skyPastel-200/70 dark:border-slate-700 transition cursor-pointer";
+      });
+
+      el.readingSelectorBox.classList.toggle("hidden", appState.mode !== "reading");
+      el.readingSelectorBox.classList.toggle("flex", appState.mode === "reading");
+
+      el.rangeSelectorBox.classList.toggle("hidden", appState.mode !== "range");
+      el.rangeSelectorBox.classList.toggle("flex", appState.mode === "range");
+
+      el.rangeStart.value = appState.rangeStart;
+      el.rangeEnd.value = appState.rangeEnd;
+    }
+
+    function setMode(newMode, options = {}) {
+      hideMessage();
+      appState.mode = newMode;
+
+      if (newMode === "all") {
+        appState.queueIds = SENTENCE_BANK.map(s => s.id);
+        appState.currentIndex = options.keepIndex ? Math.min(appState.currentIndex, appState.queueIds.length - 1) : 0;
+      } else if (newMode === "reading") {
+        const rNo = Number(options.readingNo ?? appState.selectedReading ?? 1);
+        appState.selectedReading = rNo;
+        appState.queueIds = SENTENCE_BANK.filter(s => s.readingNo === rNo).map(s => s.id);
+        appState.currentIndex = 0;
+      } else if (newMode === "range") {
+        let start = Number(options.start ?? appState.rangeStart ?? 1);
+        let end = Number(options.end ?? appState.rangeEnd ?? 10);
+        if (Number.isNaN(start) || start < 1) start = 1;
+        if (Number.isNaN(end) || end > SENTENCE_BANK.length) end = SENTENCE_BANK.length;
+        if (start > end) {
+          showMessage("Số câu bắt đầu không được lớn hơn số câu kết thúc. Đã tự động đảo lại phạm vi.", "warn");
+          [start, end] = [end, start];
+        }
+        appState.rangeStart = start;
+        appState.rangeEnd = end;
+        appState.queueIds = SENTENCE_BANK.filter(s => s.id >= start && s.id <= end).map(s => s.id);
+        appState.currentIndex = 0;
+      } else if (newMode === "wrong") {
+        const wrongIds = SENTENCE_BANK
+          .filter(s => appState.results[s.id]?.status === "wrong")
+          .map(s => s.id);
+        if (wrongIds.length === 0) {
+          showMessage("Hiện tại chưa có câu nào trả lời sai. Bạn đang làm rất tốt!", "info");
+          appState.mode = "all";
+          appState.queueIds = SENTENCE_BANK.map(s => s.id);
+          appState.currentIndex = 0;
+        } else {
+          appState.queueIds = wrongIds;
+          appState.currentIndex = 0;
+        }
+      } else if (newMode === "random") {
+        const shuffledIds = shuffleArray(SENTENCE_BANK.map(s => s.id));
+        appState.queueIds = shuffledIds;
+        // Reshuffle words for every sentence in random mode
+        SENTENCE_BANK.forEach(s => {
+          appState.shuffledOrders[s.id] = shuffleArray(s.words);
+        });
+        appState.currentIndex = 0;
+      }
+
+      updateModeUI();
+      saveState();
+      renderCurrentQuestion();
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const total = SENTENCE_BANK.length;
+      let correct = 0;
+      let wrong = 0;
+
+      for (const s of SENTENCE_BANK) {
+        const res = appState.results[s.id];
+        if (res?.status === "correct") correct++;
+        else if (res?.status === "wrong") wrong++;
+      }
+
+      const attempted = correct + wrong;
+      const unattempted = total - attempted;
+      const percent = Math.round((attempted / total) * 100);
+
+      el.statTotal.textContent = String(total);
+      el.statAttempted.textContent = String(attempted);
+      el.statCorrect.textContent = String(correct);
+      el.statWrong.textContent = String(wrong);
+      el.statUnattempted.textContent = String(unattempted);
+      el.wrongModeCount.textContent = String(wrong);
+      el.topProgressBar.style.width = `${percent}%`;
+      el.completionText.textContent = `Hoàn thành: ${percent}% (${attempted}/${total} câu) • Điểm số: ${correct} / ${total}`;
+    }
+
+    function getCurrentSentence() {
+      const id = appState.queueIds[appState.currentIndex] ?? SENTENCE_BANK[0].id;
+      return getSentenceById(id);
+    }
+
+    function renderCurrentQuestion() {
+      const sentence = getCurrentSentence();
+      const words = getShuffledWordsForSentence(sentence, false);
+
+      currentTokens = words.map((word, idx) => ({
+        tokenId: `q${sentence.id}-t${idx}`,
+        word
+      }));
+
+      // Restore previous attempt words if user already tried this sentence
+      const prevResult = appState.results[sentence.id];
+      selectedTokenIds = [];
+      if (prevResult && Array.isArray(prevResult.lastAttempt) && prevResult.lastAttempt.length > 0) {
+        const pool = [...currentTokens];
+        for (const targetWord of prevResult.lastAttempt) {
+          const matchIdx = pool.findIndex(t => t.word === targetWord);
+          if (matchIdx !== -1) {
+            selectedTokenIds.push(pool[matchIdx].tokenId);
+            pool.splice(matchIdx, 1);
+          }
+        }
+      }
+
+      el.qNumberBadge.textContent = `Câu #${sentence.id}`;
+      el.qReadingBadge.textContent = sentence.readingTitle;
+      el.qSessionPosition.textContent = `Vị trí trong danh sách: ${appState.currentIndex + 1} / ${appState.queueIds.length}`;
+
+      if (!prevResult) {
+        el.qStatusBadge.textContent = "Chưa làm";
+        el.qStatusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
+      } else if (prevResult.status === "correct") {
+        el.qStatusBadge.textContent = "Đã đúng (+1 điểm)";
+        el.qStatusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300";
+      } else {
+        el.qStatusBadge.textContent = "Chưa chính xác";
+        el.qStatusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-apricotPastel-100 text-apricotPastel-700 dark:bg-apricotPastel-950 dark:text-apricotPastel-300";
+      }
+
+      el.feedbackBox.classList.add("hidden");
+      el.correctSentenceBox.classList.add("hidden");
+
+      el.btnPrevQuestion.disabled = appState.currentIndex <= 0;
+      el.btnNextTop.disabled = appState.currentIndex >= appState.queueIds.length - 1;
+
+      renderWordAreas();
+    }
+
+    function renderWordAreas() {
+      const sentence = getCurrentSentence();
+      const selectedSet = new Set(selectedTokenIds);
+
+      el.selectedCountLabel.textContent = `${selectedTokenIds.length} / ${currentTokens.length} từ`;
+      el.btnUndo.disabled = selectedTokenIds.length === 0;
+
+      // Render Answer Area
+      el.answerArea.innerHTML = "";
+      if (selectedTokenIds.length === 0) {
+        const ph = document.createElement("p");
+        ph.id = "answerPlaceholder";
+        ph.className = "text-sm text-slate-400 dark:text-slate-500 italic select-none";
+        ph.textContent = "Nhấn vào các từ bên dưới để ghép thành câu hoàn chỉnh...";
+        el.answerArea.appendChild(ph);
+      } else {
+        selectedTokenIds.forEach(tokenId => {
+          const token = currentTokens.find(t => t.tokenId === tokenId);
+          if (!token) return;
+          const btn = createWordButton(token, "selected");
+          el.answerArea.appendChild(btn);
+        });
+      }
+
+      // Render Word Bank Area
+      el.wordBankArea.innerHTML = "";
+      currentTokens.forEach(token => {
+        if (selectedSet.has(token.tokenId)) return;
+        const btn = createWordButton(token, "bank");
+        el.wordBankArea.appendChild(btn);
+      });
+
+      // Keep sentence reference clean
+      void sentence;
+    }
+
+    function createWordButton(token, location) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.draggable = true;
+      btn.dataset.tokenId = token.tokenId;
+      btn.dataset.location = location;
+      btn.textContent = token.word;
+
+      if (location === "selected") {
+        btn.className =
+          "word-chip px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base font-medium bg-skyPastel-600 hover:bg-skyPastel-700 text-white shadow-xs border border-skyPastel-700 cursor-pointer";
+      } else {
+        btn.className =
+          "word-chip px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base font-medium bg-white hover:bg-apricotPastel-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-skyPastel-200 dark:border-slate-700 shadow-2xs cursor-pointer";
+      }
+
+      // Click to move between word bank and answer area
+      btn.addEventListener("click", () => {
+        el.feedbackBox.classList.add("hidden");
+        if (location === "bank") {
+          if (!selectedTokenIds.includes(token.tokenId)) {
+            selectedTokenIds.push(token.tokenId);
+          }
+        } else {
+          selectedTokenIds = selectedTokenIds.filter(id => id !== token.tokenId);
+        }
+        renderWordAreas();
+      });
+
+      // Drag & Drop support
+      btn.addEventListener("dragstart", e => {
+        draggedTokenId = token.tokenId;
+        btn.classList.add("dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", token.tokenId);
+        }
+      });
+
+      btn.addEventListener("dragend", () => {
+        draggedTokenId = null;
+        btn.classList.remove("dragging");
+        el.answerArea.classList.remove("drop-target-active");
+        el.wordBankArea.classList.remove("drop-target-active");
+      });
+
+      // Allow dropping onto another selected word chip to reorder
+      if (location === "selected") {
+        btn.addEventListener("dragover", e => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        });
+        btn.addEventListener("drop", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const sourceId = draggedTokenId || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+          if (!sourceId || sourceId === token.tokenId) return;
+
+          el.feedbackBox.classList.add("hidden");
+          const filtered = selectedTokenIds.filter(id => id !== sourceId);
+          const targetIdx = filtered.indexOf(token.tokenId);
+          if (targetIdx !== -1) {
+            filtered.splice(targetIdx, 0, sourceId);
+            selectedTokenIds = filtered;
+            renderWordAreas();
+          }
+        });
+      }
+
+      return btn;
+    }
+
+    // Answer Area Drop Zone
+    el.answerArea.addEventListener("dragover", e => {
+      e.preventDefault();
+      el.answerArea.classList.add("drop-target-active");
+    });
+
+    el.answerArea.addEventListener("dragleave", () => {
+      el.answerArea.classList.remove("drop-target-active");
+    });
+
+    el.answerArea.addEventListener("drop", e => {
+      e.preventDefault();
+      el.answerArea.classList.remove("drop-target-active");
+      const sourceId = draggedTokenId || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+      if (!sourceId) return;
+
+      el.feedbackBox.classList.add("hidden");
+      if (selectedTokenIds.includes(sourceId)) {
+        // Move to end of answer area
+        selectedTokenIds = [...selectedTokenIds.filter(id => id !== sourceId), sourceId];
+      } else {
+        selectedTokenIds.push(sourceId);
+      }
+      renderWordAreas();
+    });
+
+    // Word Bank Drop Zone
+    el.wordBankArea.addEventListener("dragover", e => {
+      e.preventDefault();
+      el.wordBankArea.classList.add("drop-target-active");
+    });
+
+    el.wordBankArea.addEventListener("dragleave", () => {
+      el.wordBankArea.classList.remove("drop-target-active");
+    });
+
+    el.wordBankArea.addEventListener("drop", e => {
+      e.preventDefault();
+      el.wordBankArea.classList.remove("drop-target-active");
+      const sourceId = draggedTokenId || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+      if (!sourceId) return;
+
+      el.feedbackBox.classList.add("hidden");
+      selectedTokenIds = selectedTokenIds.filter(id => id !== sourceId);
+      renderWordAreas();
+    });
+
+    function getUserAnswerWords() {
+      return selectedTokenIds
+        .map(id => currentTokens.find(t => t.tokenId === id)?.word)
+        .filter(Boolean);
+    }
+
+    function checkAnswer() {
+      const sentence = getCurrentSentence();
+      const userWords = getUserAnswerWords();
+
+      if (userWords.length === 0) {
+        showMessage("Hãy chọn ít nhất một từ trước khi kiểm tra đáp án.", "warn");
+        return;
+      }
+      hideMessage();
+
+      const isExactMatch =
+        userWords.length === sentence.words.length &&
+        userWords.every((w, idx) => w === sentence.words[idx]);
+
+      const existing = appState.results[sentence.id] || {
+        status: "wrong",
+        scored: false,
+        lastAttempt: []
+      };
+
+      let scoreAwardedNow = false;
+      if (isExactMatch) {
+        if (!existing.scored) {
+          scoreAwardedNow = true;
+        }
+        appState.results[sentence.id] = {
+          status: "correct",
+          scored: true,
+          lastAttempt: userWords
+        };
+      } else {
+        appState.results[sentence.id] = {
+          status: existing.scored ? "correct" : "wrong",
+          scored: existing.scored,
+          lastAttempt: userWords
+        };
+      }
+
+      saveState();
+      updateDashboard();
+
+      // Render Feedback Box
+      el.feedbackBox.classList.remove(
+        "hidden",
+        "bg-emerald-50", "border-emerald-200", "text-emerald-800",
+        "dark:bg-emerald-950/40", "dark:border-emerald-800", "dark:text-emerald-200",
+        "bg-apricotPastel-50", "border-apricotPastel-200", "text-apricotPastel-800",
+        "dark:bg-apricotPastel-950/40", "dark:border-apricotPastel-800", "dark:text-apricotPastel-200"
+      );
+
+      if (isExactMatch) {
+        el.feedbackBox.classList.add(
+          "bg-emerald-50", "border-emerald-200", "text-emerald-800",
+          "dark:bg-emerald-950/40", "dark:border-emerald-800", "dark:text-emerald-200"
+        );
+        el.feedbackTitle.textContent = scoreAwardedNow
+          ? "Chính xác! Bạn được +1 điểm."
+          : "Chính xác! (Câu này đã được ghi nhận điểm trước đó).";
+        el.feedbackDetail.textContent = `Câu hoàn chỉnh: ${sentence.words.join(" ")}`;
+        el.correctSentenceBox.classList.add("hidden");
+
+        el.qStatusBadge.textContent = "Đã đúng (+1 điểm)";
+        el.qStatusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300";
+      } else {
+        el.feedbackBox.classList.add(
+          "bg-apricotPastel-50", "border-apricotPastel-200", "text-apricotPastel-800",
+          "dark:bg-apricotPastel-950/40", "dark:border-apricotPastel-800", "dark:text-apricotPastel-200"
+        );
+        el.feedbackTitle.textContent = "Thứ tự từ chưa chính xác.";
+        el.feedbackDetail.textContent = `Bạn đã sắp xếp (${userWords.length}/${sentence.words.length} từ): ${userWords.join(" ")}`;
+        el.correctSentenceBox.classList.remove("hidden");
+        el.correctSentenceText.textContent = sentence.words.join(" ");
+
+        if (!existing.scored) {
+          el.qStatusBadge.textContent = "Chưa chính xác";
+          el.qStatusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-apricotPastel-100 text-apricotPastel-700 dark:bg-apricotPastel-950 dark:text-apricotPastel-300";
+        }
+      }
+    }
+
+    function undoLastWord() {
+      if (selectedTokenIds.length === 0) return;
+      el.feedbackBox.classList.add("hidden");
+      selectedTokenIds.pop();
+      renderWordAreas();
+    }
+
+    function resetCurrentQuestion() {
+      const sentence = getCurrentSentence();
+      selectedTokenIds = [];
+      getShuffledWordsForSentence(sentence, true);
+      el.feedbackBox.classList.add("hidden");
+      hideMessage();
+      renderCurrentQuestion();
+    }
+
+    function goNextQuestion() {
+      hideMessage();
+      if (appState.currentIndex < appState.queueIds.length - 1) {
+        appState.currentIndex++;
+        saveState();
+        renderCurrentQuestion();
+      } else {
+        // Reached the end of current mode queue -> open summary automatically
+        renderSummarySection();
+        el.summarySection.classList.remove("hidden");
+        el.summarySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function goPrevQuestion() {
+      hideMessage();
+      if (appState.currentIndex > 0) {
+        appState.currentIndex--;
+        saveState();
+        renderCurrentQuestion();
+      }
+    }
+
+    function renderSummarySection() {
+      const total = SENTENCE_BANK.length;
+      let correct = 0;
+      let wrong = 0;
+      const wrongItems = [];
+
+      for (const s of SENTENCE_BANK) {
+        const res = appState.results[s.id];
+        if (res?.status === "correct") {
+          correct++;
+        } else if (res?.status === "wrong") {
+          wrong++;
+          wrongItems.push({ sentence: s, attempt: res.lastAttempt || [] });
+        }
+      }
+
+      const attempted = correct + wrong;
+      const unattempted = total - attempted;
+
+      el.summaryStatsGrid.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-skyPastel-50 dark:bg-slate-800 border border-skyPastel-100 dark:border-slate-700">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Tổng điểm</div>
+          <div class="text-xl font-bold text-skyPastel-600 dark:text-skyPastel-300 mt-0.5">${correct} / ${total}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900">
+          <div class="text-xs text-emerald-700 dark:text-emerald-300">Số câu đúng</div>
+          <div class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${correct}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-apricotPastel-50 dark:bg-apricotPastel-950/30 border border-apricotPastel-200 dark:border-apricotPastel-900">
+          <div class="text-xs text-apricotPastel-700 dark:text-apricotPastel-300">Số câu sai</div>
+          <div class="text-xl font-bold text-apricotPastel-600 dark:text-apricotPastel-400 mt-0.5">${wrong}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Chưa làm</div>
+          <div class="text-xl font-bold text-slate-700 dark:text-slate-200 mt-0.5">${unattempted}</div>
+        </div>
+      `;
+
+      el.wrongListCount.textContent = String(wrongItems.length);
+
+      if (wrongItems.length === 0) {
+        el.wrongQuestionsList.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 text-sm text-emerald-700 dark:text-emerald-300">
+            Không có câu sai nào trong danh sách hiện tại.
+          </div>
+        `;
+      } else {
+        el.wrongQuestionsList.innerHTML = wrongItems
+          .map(({ sentence, attempt }) => `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-skyPastel-700 dark:text-skyPastel-300">
+                  Câu #${sentence.id} • ${sentence.readingTitle}
+                </span>
+                <button
+                  type="button"
+                  data-jump-id="${sentence.id}"
+                  class="jump-question-btn text-xs font-medium text-skyPastel-600 dark:text-skyPastel-300 hover:underline cursor-pointer"
+                >
+                  Làm lại câu này →
+                </button>
+              </div>
+              <div class="text-xs text-apricotPastel-700 dark:text-apricotPastel-300">
+                Câu của bạn: <span class="font-medium">${attempt.length ? attempt.join(" ") : "(Chưa nhập)"}</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-900 dark:text-white">
+                Đáp án đúng: ${sentence.words.join(" ")}
+              </div>
+            </div>
+          `)
+          .join("");
+
+        el.wrongQuestionsList.querySelectorAll(".jump-question-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetId = Number(btn.dataset.jumpId);
+            appState.mode = "all";
+            appState.queueIds = SENTENCE_BANK.map(s => s.id);
+            const idx = appState.queueIds.indexOf(targetId);
+            appState.currentIndex = idx >= 0 ? idx : 0;
+            updateModeUI();
+            saveState();
+            renderCurrentQuestion();
+            el.summarySection.classList.add("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+      }
+    }
+
+    // Theme handling
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = savedTheme ? savedTheme === "dark" : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle("dark", isDark);
+      el.themeIcon.textContent = isDark ? "☀️" : "🌙";
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      } catch (_) {}
+    }
+
+    // Event Listeners
+    el.btnThemeToggle.addEventListener("click", () => {
+      const currentlyDark = document.documentElement.classList.contains("dark");
+      applyTheme(!currentlyDark);
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setMode(btn.dataset.mode);
+      });
+    });
+
+    el.readingSelect.addEventListener("change", () => {
+      setMode("reading", { readingNo: Number(el.readingSelect.value) });
+    });
+
+    el.btnApplyRange.addEventListener("click", () => {
+      setMode("range", {
+        start: Number(el.rangeStart.value),
+        end: Number(el.rangeEnd.value)
+      });
+    });
+
+    el.btnDismissMessage.addEventListener("click", hideMessage);
+    el.btnUndo.addEventListener("click", undoLastWord);
+    el.btnResetQuestion.addEventListener("click", resetCurrentQuestion);
+    el.btnCheckAnswer.addEventListener("click", checkAnswer);
+    el.btnNextQuestion.addEventListener("click", goNextQuestion);
+    el.btnNextTop.addEventListener("click", goNextQuestion);
+    el.btnPrevQuestion.addEventListener("click", goPrevQuestion);
+
+    el.btnToggleSummary.addEventListener("click", () => {
+      const willShow = el.summarySection.classList.contains("hidden");
+      if (willShow) {
+        renderSummarySection();
+        el.summarySection.classList.remove("hidden");
+        el.summarySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        el.summarySection.classList.add("hidden");
+      }
+    });
+
+    el.btnCloseSummary.addEventListener("click", () => {
+      el.summarySection.classList.add("hidden");
+    });
+
+    el.btnPracticeWrongFromSummary.addEventListener("click", () => {
+      el.summarySection.classList.add("hidden");
+      setMode("wrong");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    el.btnResetProgress.addEventListener("click", () => {
+      el.confirmResetModal.classList.remove("hidden");
+    });
+
+    el.btnCancelReset.addEventListener("click", () => {
+      el.confirmResetModal.classList.add("hidden");
+    });
+
+    el.btnConfirmReset.addEventListener("click", () => {
+      appState = defaultState();
+      saveState();
+      el.confirmResetModal.classList.add("hidden");
+      el.summarySection.classList.add("hidden");
+      updateModeUI();
+      updateDashboard();
+      renderCurrentQuestion();
+      showMessage("Đã xóa toàn bộ tiến độ và đặt lại từ câu #1.", "info");
+    });
+
+    // Initialize Application
+    initTheme();
+    populateReadingSelect();
+    updateModeUI();
+    updateDashboard();
+    renderCurrentQuestion();
+  </script>
+</body>
+</html>
